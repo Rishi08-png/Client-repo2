@@ -1,0 +1,32 @@
+
+import psycopg2
+import bcrypt
+
+def login(username, password):
+    conn = psycopg2.connect(
+        dbname="your_db",
+        user="your_user",
+        password="your_password",
+        host="localhost",
+        port=5432
+    )
+
+    cur = conn.cursor()
+
+    query = """
+        SELECT user_id, password_hash
+        FROM users
+        WHERE username = %s AND is_active = TRUE
+    """
+    cur.execute(query, (username,))
+    result = cur.fetchone()
+
+    if not result:
+        return "Invalid username or password"
+
+    user_id, stored_hash = result
+
+    if bcrypt.checkpw(password.encode(), stored_hash.encode()):
+        return f"Login successful (user_id={user_id})"
+    else:
+        return "Invalid username or password"
